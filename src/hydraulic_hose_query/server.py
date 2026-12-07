@@ -17,6 +17,7 @@ REGISTERED_ROUTES = (
     {"method": "GET", "path": "/healthz", "description": "Service health and active dictionary config_hash"},
     {"method": "GET", "path": "/routes", "description": "List registered HTTP endpoints"},
     {"method": "POST", "path": "/api/v1/hose/rewrite", "description": "Rewrite mixed imperial/metric hose query"},
+    {"method": "POST", "path": "/api/v1/hose/substitutes", "description": "Gate-approved emergency-repair substitutes"},
     {"method": "POST", "path": "/api/v1/hose/dict/deploy", "description": "Optimistic-lock dictionary publish"},
     {"method": "POST", "path": "/api/v1/hose/dict/rollback", "description": "Optimistic-lock dictionary rollback"},
     {"method": "GET", "path": "/api/v1/hose/audit/recent", "description": "Fetch recent audit vouchers and summary"},
@@ -112,6 +113,25 @@ class HoseRequestHandler(BaseHTTPRequestHandler):
                         override_logits=body.get("override_logits"),
                     )
                 self._send_json(HTTPStatus.OK, result)
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            return
+
+        if parsed.path == "/api/v1/hose/substitutes":
+            raw_query = body.get("raw_query")
+            if not isinstance(raw_query, str) or not raw_query.strip():
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "raw_query must be a non-empty string"})
+                return
+            try:
+                with srv.lock:
+                    result = srv.orchestrator.process_query(
+                        raw_query=raw_query,
+                        zone_id=str(body.get("zone_id", "mine-shanxi-01")),
+                        query_id=str(body.get("query_id", "HTTP-SUBSTITUTE")),
+                        timestamp_utc=body.get("timestamp_utc", "2026-12-05T12:00:00Z"),
+                        override_logits=body.get("override_logits"),
+                    )
+                self._send_json(HTTPStatus.OK, result["substitute_result"])
             except ValueError as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return

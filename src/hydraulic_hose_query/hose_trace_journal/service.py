@@ -7,7 +7,10 @@ from typing import Any
 
 from hydraulic_hose_query.burst_safety_gate.contracts import GateDecision
 from hydraulic_hose_query.core import HoseWalDatabase, atomic_write_json
-from hydraulic_hose_query.coupling_match_scorer.contracts import CouplingScoreResult
+from hydraulic_hose_query.coupling_match_scorer.contracts import (
+    CouplingScoreResult,
+    SubstituteResult,
+)
 from hydraulic_hose_query.crimp_syngraph.contracts import RewriteTreeResult
 from hydraulic_hose_query.hose_fitting_lexer.contracts import LexerSpanResult
 from hydraulic_hose_query.pressure_class_norm.contracts import PressureNormalizationResult
@@ -57,6 +60,7 @@ class HoseTraceJournalService:
         rewrite_tree: RewriteTreeResult,
         gate_decision: GateDecision,
         score_result: CouplingScoreResult,
+        substitute_result: SubstituteResult | None = None,
     ) -> RewriteAuditRecord:
         record = build_audit_record(
             query_id=query_id,
@@ -68,6 +72,7 @@ class HoseTraceJournalService:
             rewrite_tree=rewrite_tree,
             gate_decision=gate_decision,
             score_result=score_result,
+            substitute_result=substitute_result,
         )
         self._db.insert_audit_record(
             audit_id=record.audit_id,

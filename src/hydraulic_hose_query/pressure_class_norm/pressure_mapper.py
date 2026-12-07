@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
 
+import re
+
 from .contracts import PressureEnvelope, SeriesSpec
 
 PSI_TO_MPA = Decimal("0.006894757")
@@ -21,6 +23,25 @@ STANDARD_ALIAS_MAP = {
     "EN853_2SN": "EN853_2SN",
     "EN856_4SP": "EN856_4SP",
     "EN856_4SH": "EN856_4SH",
+}
+
+# Extra short/imperial spellings used only for *equivalence* checks (recall/ban
+# windows), never for canonical pressure lookups.  A suspension rule written as
+# an imperial series (e.g. SAE100R1AT) must hit the metric equivalent
+# (EN853_1SN) and vice versa.
+SERIES_EQUIVALENCE_ALIASES = {
+    "1SN": "EN853_1SN",
+    "2SN": "EN853_2SN",
+    "4SP": "EN856_4SP",
+    "4SH": "EN856_4SH",
+    "R1AT": "EN853_1SN",
+    "R2AT": "EN853_2SN",
+    "R12": "EN856_4SP",
+    "R13": "EN856_4SH",
+    "SAE100R1": "EN853_1SN",
+    "SAE100R2": "EN853_2SN",
+    "SAE100R12": "EN856_4SP",
+    "SAE100R13": "EN856_4SH",
 }
 
 SERIES_PRESSURE_TABLE: dict[str, dict[str, object]] = {
@@ -54,6 +75,60 @@ SERIES_PRESSURE_TABLE: dict[str, dict[str, object]] = {
 def canonicalize_series_name(series: str) -> str:
     cleaned = series.strip().upper().replace("-", "_").replace(" ", "_")
     return STANDARD_ALIAS_MAP.get(cleaned, cleaned)
+
+
+_EQUIV_SEPARATOR_RE = re.compile(r"[_\-\s]+")
+
+
+def _equiv_key(value: str) -> str:
+    return _EQUIV_SEPARATOR_RE.sub("", value.strip().upper())
+
+
+_EQUIVALENCE_GROUPS: dict[str, set[str]] = {}
+for _canon in ("EN853_1SN", "EN853_2SN", "EN856_4SP", "EN856_4SH"):
+    _alias_key = _equiv_key(_canon)
+    _members = {_alias_key}
+    for _alias, _target in {**STANDARD_ALIAS_MAP, **SERIES_EQUIVALENCE_ALIASES}.items():
+        if _target == _canon:
+            _members.add(_equiv_key(_alias))
+    _EQUIVALENCE_GROUPS[_alias_key] = _members
+
+_EQUIV_KEY_TO_CANON: dict[str, str] = {
+    member: canon
+    for canon, members in _EQUIVALENCE_GROUPS.items()
+    for member in members
+}
+
+
+def series_equivalence_key(series: str | None) -> str | None:
+    """Map imperial/metric/hose-series spellings to one equivalence key.
+
+    A ban/suspension rule expressed as an imperial equivalent (e.g.
+    ``SAE100R1AT``) and a candle written as the metric series (``EN853_1SN``)
+    resolve to the same key so both hit the same gate window.  Unknown series
+    fall back to a normalized spelling and therefore only match themselves.
+    """
+    if not series:
+        return None
+    canon = canonicalize_series_name(series)
+    canon_key = _equiv_key(canon)
+    return _EQUIV_KEY_TO_CANON.get(canon_key, canon_key)
+
+
+def series_equivalents(series: str | None) -> frozenset[str]:
+    """Return every known spelling equivalent to ``series`` (canonical names + aliases)."""
+    key = series_equivalence_key(series)
+    if key is None:
+        return frozenset()
+    group = _EQUIVALENCE_GROUPS.get(key)
+    if group is None:
+        return frozenset({key})
+    names = {key}
+    for alias, target in {**STANDARD_ALIAS_MAP, **SERIES_EQUIVALENCE_ALIASES}.items():
+        if _equiv_key(target) == key or _equiv_key(alias) == key:
+            names.add(alias)
+            names.add(target)
+    return frozenset(names)
 
 
 def convert_to_envelope(value: float, unit: str, burst_ratio: float = DEFAULT_BURST_RATIO) -> PressureEnvelope:

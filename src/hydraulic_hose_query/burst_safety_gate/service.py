@@ -7,7 +7,13 @@ from typing import Any
 
 from hydraulic_hose_query.pressure_class_norm.service import PressureClassNormService
 
-from .burst_guard import compile_zone_windows, find_active_window_matches, parse_utc_timestamp
+from .burst_guard import (
+    compile_zone_windows,
+    find_active_window_matches,
+    is_series_suspended,
+    parse_utc_timestamp,
+    suspended_equivalents,
+)
 from .contracts import GateDecision, MiningZoneWindow, WindowMatch
 
 
@@ -55,6 +61,43 @@ class BurstSafetyGateService:
         self._active_config_hash = config_hash
         if raw_windows is not None:
             self._window_cache[config_hash] = compile_zone_windows(raw_windows)
+
+    def is_suspended(
+        self,
+        zone_id: str,
+        candidate_series: str | None,
+        timestamp_utc: str | datetime | None = None,
+    ) -> bool:
+        """Return whether the candidate series is suspended in the zone at the query time.
+
+        Used by the emergency-substitute recommender to reject disallowed branches
+        before ranking, applying the same half-open UTC window rules as the gate.
+        """
+        if self._active_config_hash not in self._window_cache:
+            raise RuntimeError(f"Window index cache missing for config_hash {self._active_config_hash}")
+        query_dt = (
+            datetime.now(timezone.utc)
+            if timestamp_utc is None
+            else parse_utc_timestamp(timestamp_utc)
+        )
+        zone_index = self._window_cache[self._active_config_hash].get(zone_id, ())
+        return is_series_suspended(zone_index, zone_id, candidate_series, query_dt)
+
+    def suspended_series(
+        self,
+        zone_id: str,
+        timestamp_utc: str | datetime | None = None,
+    ) -> frozenset[str]:
+        """Return the canonical series names suspended in a zone at the query time."""
+        if self._active_config_hash not in self._window_cache:
+            raise RuntimeError(f"Window index cache missing for config_hash {self._active_config_hash}")
+        query_dt = (
+            datetime.now(timezone.utc)
+            if timestamp_utc is None
+            else parse_utc_timestamp(timestamp_utc)
+        )
+        zone_index = self._window_cache[self._active_config_hash].get(zone_id, ())
+        return suspended_equivalents(zone_index, zone_id, query_dt)
 
     def evaluate_candidate(
         self,

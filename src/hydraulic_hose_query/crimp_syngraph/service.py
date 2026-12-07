@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from hydraulic_hose_query.hose_fitting_lexer.contracts import LexerSpanResult
 from hydraulic_hose_query.pressure_class_norm.service import PressureClassNormService
@@ -98,12 +98,14 @@ class CrimpSyngraphService:
         lexer_result: LexerSpanResult,
         required_mpa: float = 0.0,
         expected_config_hash: str | None = None,
+        suspension_probe: Callable[[str], bool] | None = None,
     ) -> RewriteTreeResult:
         root_terms = list(lexer_result.detected_series) + list(lexer_result.detected_threads)
         return self.expand_terms(
             root_terms=root_terms,
             required_mpa=required_mpa,
             expected_config_hash=expected_config_hash,
+            suspension_probe=suspension_probe,
         )
 
     def expand_terms(
@@ -111,6 +113,7 @@ class CrimpSyngraphService:
         root_terms: list[str] | tuple[str, ...],
         required_mpa: float = 0.0,
         expected_config_hash: str | None = None,
+        suspension_probe: Callable[[str], bool] | None = None,
     ) -> RewriteTreeResult:
         if expected_config_hash is not None and expected_config_hash != self._active_config_hash:
             raise StaleEditionError(
@@ -134,7 +137,9 @@ class CrimpSyngraphService:
             required_mpa=inferred_mpa,
             beam_width=self._beam_width,
             max_depth=self._max_depth,
+            suspension_probe=suspension_probe,
         )
+        suspended_terminals = tuple(b.terminal_node for b in branches if b.suspended)
         return RewriteTreeResult(
             edition_id=dag.edition_id,
             config_hash=dag.config_hash,
@@ -143,5 +148,9 @@ class CrimpSyngraphService:
             branches=branches,
             blocked_downrates=blocked,
             broken_cycles=dag.broken_cycles,
-            metadata={"beam_width": self._beam_width, "max_depth": self._max_depth},
+            metadata={
+                "beam_width": self._beam_width,
+                "max_depth": self._max_depth,
+                "suspended_terminals": list(dict.fromkeys(suspended_terminals)),
+            },
         )

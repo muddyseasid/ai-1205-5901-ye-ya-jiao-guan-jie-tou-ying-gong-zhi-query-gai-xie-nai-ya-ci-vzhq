@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Callable
 
 from .contracts import (
     CrimpCycleAudit,
@@ -141,8 +142,15 @@ def constrained_beam_rewrite(
     required_mpa: float,
     beam_width: int = 6,
     max_depth: int = 3,
+    suspension_probe: Callable[[str], bool] | None = None,
 ) -> tuple[tuple[RewriteBranch, ...], tuple[DownrateBlockReceipt, ...]]:
-    """Expand root terms using bounded beam search while blocking high-to-low downrates."""
+    """Expand root terms using bounded beam search while blocking high-to-low downrates.
+
+    ``suspension_probe`` marks a branch's terminal node as ``suspended`` when the
+    zone rule set disallows it.  Such branches are *kept* (never pruned) so that
+    downstream clues reachable only through the suspended branch are not lost;
+    eligibility filtering happens later, after the full tree is available.
+    """
     if beam_width <= 0 or max_depth <= 0:
         raise ValueError("beam_width and max_depth must be positive")
 
@@ -191,6 +199,7 @@ def constrained_beam_rewrite(
                         )
                     continue
 
+                is_suspended = bool(suspension_probe and suspension_probe(edge.dst))
                 new_score = score * edge.weight
                 new_path = path + (edge.dst,)
                 new_rels = rels + (edge.relation,)
@@ -201,6 +210,7 @@ def constrained_beam_rewrite(
                     cumulative_score=new_score,
                     min_branch_mpa=min_mpa,
                     relations=new_rels,
+                    suspended=is_suspended,
                 )
                 finished.append(branch)
                 next_frontier.append((new_path, new_score, edge.dst_mpa, new_rels))

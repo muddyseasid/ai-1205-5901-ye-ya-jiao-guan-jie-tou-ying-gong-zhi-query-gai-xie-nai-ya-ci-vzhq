@@ -80,6 +80,7 @@ class RewriteBranch:
     cumulative_score: float
     min_branch_mpa: float
     relations: tuple[str, ...]
+    suspended: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -88,6 +89,7 @@ class RewriteBranch:
             "cumulative_score": round(self.cumulative_score, 4),
             "min_branch_mpa": round(self.min_branch_mpa, 2),
             "relations": list(self.relations),
+            "suspended": self.suspended,
         }
 
 

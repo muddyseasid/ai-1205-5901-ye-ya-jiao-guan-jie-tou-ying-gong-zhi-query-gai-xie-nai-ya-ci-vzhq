@@ -21,6 +21,7 @@ class RewriteAuditRecord:
     rewrite_tree: dict[str, Any]
     gate_decision: dict[str, Any]
     score_result: dict[str, Any]
+    substitute_result: dict[str, Any]
     pressure_summary: dict[str, Any]
     lexer_summary: dict[str, Any]
     blocked_downrates: tuple[dict[str, Any], ...]
@@ -39,6 +40,7 @@ class RewriteAuditRecord:
             "rewrite_tree": dict(self.rewrite_tree),
             "gate_decision": dict(self.gate_decision),
             "score_result": dict(self.score_result),
+            "substitute_result": dict(self.substitute_result),
             "pressure_summary": dict(self.pressure_summary),
             "lexer_summary": dict(self.lexer_summary),
             "blocked_downrates": [dict(item) for item in self.blocked_downrates],
@@ -57,6 +59,8 @@ class JournalSummary:
     blocked_window_count: int
     blocked_downrate_count: int
     ood_rejected_count: int
+    recommended_substitute_count: int
+    no_substitute_count: int
     recent_audit_ids: tuple[str, ...]
     metadata: dict[str, Any] = field(default_factory=dict)
 
@@ -69,6 +73,8 @@ class JournalSummary:
             "blocked_window_count": self.blocked_window_count,
             "blocked_downrate_count": self.blocked_downrate_count,
             "ood_rejected_count": self.ood_rejected_count,
+            "recommended_substitute_count": self.recommended_substitute_count,
+            "no_substitute_count": self.no_substitute_count,
             "recent_audit_ids": list(self.recent_audit_ids),
             "metadata": dict(self.metadata),
         }

@@ -33,3 +33,9 @@
 - `sample_data/hose_fitting_catalog.json`：定义矿用液压胶管 SKU（`sku`, `series`, `dash`, `dn_mm`, `thread_spec`, `metric_equiv`, `working_mpa`, `burst_mpa`, `impulse_cycles`, `crimp_sleeve`）及扣压同义边。
 - `sample_data/mining_queries.json`：定义矿山采煤机、掘进机、液压支架查询样本与非液压域 OOD 样本。
 - `sample_data/dirty_hose_edges.json`：定义同义词环、高耐压向低耐压错代边、半开 UTC 边界查询与 `±500` 极端 logits 样本。
+
+## 3. 急修替代件输出契约
+
+- `SubstituteResult`：`decision` 取 `RECOMMEND` / `NO_ELIGIBLE_SUBSTITUTE` / `REJECT_OOD`；`candidates` 仅含通过停用与耐压门禁的 SKU，`probability` 之和恒为 1；`excluded` 记录被拒条目及原因（`SUSPENDED_SERIES` / `BELOW_REQUIRED_PRESSURE` / `BURST_RATIO_FLOOR` / `IMPULSE_CYCLE_FLOOR`）。
+- `RewriteBranch.suspended`：标记分支终节点是否被活动停用窗禁用；停用分支仍保留在改写树中以传递后续线索，但不参与加分。
+- 审计凭证 `hose_rewrite_audit.payload_json` 增加 `substitute_result` 字段，与 `rewrite_tree`、`gate_decision`、`score_result` 共用同一 `edition_id`/`config_hash`。

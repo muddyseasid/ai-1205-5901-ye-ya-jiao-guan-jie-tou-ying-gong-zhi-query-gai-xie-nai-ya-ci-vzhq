@@ -110,6 +110,22 @@ class HoseQueryOrchestrator:
     def _refresh_catalog(self, _edition_id: str, _config_hash: str, payload: dict[str, Any]) -> None:
         self._catalog_items = list(payload.get("catalog_items", []))
 
+    def _suspension_probe(self, zone_id: str, timestamp_utc: str | None):
+        return lambda series: self.safety_gate.is_suspended(
+            zone_id=zone_id,
+            candidate_series=series,
+            timestamp_utc=timestamp_utc,
+        )
+
+    def _query_utc_str(self, timestamp_utc: str | None) -> str:
+        from hydraulic_hose_query.burst_safety_gate.burst_guard import parse_utc_timestamp
+
+        if timestamp_utc is None:
+            from datetime import datetime, timezone
+
+            return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return parse_utc_timestamp(timestamp_utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     def process_query(
         self,
         raw_query: str,
@@ -138,7 +154,10 @@ class HoseQueryOrchestrator:
         if norm.series_spec is not None:
             req_mpa = max(req_mpa, norm.series_spec.working_mpa)
 
-        tree = self.crimp_graph.rewrite_from_lexer(lex, required_mpa=req_mpa)
+        probe = self._suspension_probe(zone_id, timestamp_utc)
+        tree = self.crimp_graph.rewrite_from_lexer(
+            lex, required_mpa=req_mpa, suspension_probe=probe
+        )
         candidate_series = primary_series or (
             tree.branches[0].terminal_node if tree.branches else "UNKNOWN"
         )
@@ -156,6 +175,18 @@ class HoseQueryOrchestrator:
             catalog_items=self._catalog_items,
             override_logits=override_logits,
         )
+        substitutes = self.scorer.recommend_substitutes(
+            lexer_result=lex,
+            rewrite_result=tree,
+            catalog_items=self._catalog_items,
+            required_mpa=req_mpa,
+            zone_id=zone_id,
+            query_utc=self._query_utc_str(timestamp_utc),
+            is_suspended=probe,
+            edition_id=self.journal.active_edition_id,
+            config_hash=self.journal.active_config_hash,
+            override_logits=override_logits,
+        )
         audit = self.journal.record_execution(
             query_id=query_id,
             zone_id=zone_id,
@@ -164,6 +195,7 @@ class HoseQueryOrchestrator:
             rewrite_tree=tree,
             gate_decision=gate,
             score_result=score,
+            substitute_result=substitutes,
         )
         return audit.to_dict()
 
@@ -316,6 +348,16 @@ def build_parser() -> argparse.ArgumentParser:
     rw.add_argument("--zone", default="mine-shanxi-01", help="Mining zone identifier")
     rw.add_argument("--timestamp-utc", default="2026-12-05T12:00:00Z", help="UTC timestamp")
 
+    sub_parser = sub.add_parser(
+        "substitutes",
+        help="List gate-approved emergency-repair substitutes for a raw query",
+    )
+    sub_parser.add_argument("--query", required=True, help="Raw mixed imperial/metric query string")
+    sub_parser.add_argument("--zone", default="mine-shanxi-01", help="Mining zone identifier")
+    sub_parser.add_argument(
+        "--timestamp-utc", default="2026-12-05T12:00:00Z", help="UTC timestamp"
+    )
+
     dp = sub.add_parser("deploy-dict", help="Publish a new dictionary edition with optimistic locking")
     dp.add_argument("--edition", required=True, help="New dictionary edition ID")
     dp.add_argument("--operator", default="cli-operator", help="Operator identity")
@@ -344,6 +386,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             timestamp_utc=args.timestamp_utc,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "substitutes":
+        orch = HoseQueryOrchestrator(db_path=args.db_path)
+        result = orch.process_query(
+            raw_query=args.query,
+            zone_id=args.zone,
+            timestamp_utc=args.timestamp_utc,
+        )
+        print(json.dumps(result["substitute_result"], ensure_ascii=False, indent=2))
         return 0
     if args.command == "deploy-dict":
         orch = HoseQueryOrchestrator(db_path=args.db_path)

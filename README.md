@@ -28,6 +28,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 PYTHONPATH=src python3 -m hydraulic_hose_query.cli demo
 PYTHONPATH=src python3 -m hydraulic_hose_query.cli degraded
 PYTHONPATH=src python3 -m hydraulic_hose_query.cli rewrite --query "ＪＩＣ　３／４－１６　4SH-12　35MPa" --zone mine-shanxi-01
+PYTHONPATH=src python3 -m hydraulic_hose_query.cli substitutes --query "泵站低压回油 SAE100R1AT ＪＩＣ ３／４－１６ 16MPa" --zone mine-shanxi-01
 PYTHONPATH=src python3 -m hydraulic_hose_query.cli deploy-dict --edition v2026.12.01 --operator chief-eng
 ```
 
@@ -51,6 +52,7 @@ curl -s http://127.0.0.1:18701/healthz
 | `GET` | `/healthz` | 服务存活与当前激活词典 `config_hash` 检查 |
 | `GET` | `/routes` | 已注册诊断路由清单 |
 | `POST` | `/api/v1/hose/rewrite` | 执行英公制分词、耐压归一、改写树生成、时间窗门禁与耦合打分 |
+| `POST` | `/api/v1/hose/substitutes` | 输出通过停用门禁与耐压门禁的急修替代件排名（概率归一） |
 | `POST` | `/api/v1/hose/dict/deploy` | 基于乐观锁版本号发布新耐压词典并广播 `config_hash` 失效 |
 | `POST` | `/api/v1/hose/dict/rollback` | 回滚至指定历史词典版本并广播缓存失效 |
 | `GET` | `/api/v1/hose/audit/recent` | 查询最近一次改写凭证与低耐压错代拦截汇总 |
