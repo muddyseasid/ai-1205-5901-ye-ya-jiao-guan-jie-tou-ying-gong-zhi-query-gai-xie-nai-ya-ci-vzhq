@@ -1,0 +1,36 @@
+{
+  "description": "异常与退化边缘样本：包含同义词环、高耐压向低耐压错代边、边界时间窗和极端logits",
+  "cyclic_edges": [
+    {"src": "SAE100R2AT", "dst": "EN853_2SN", "relation": "EQUIV_STANDARD", "weight": 0.94, "src_mpa": 27.5, "dst_mpa": 27.5},
+    {"src": "EN853_2SN", "dst": "2SN_BRAID_STD", "relation": "ALIAS", "weight": 0.91, "src_mpa": 27.5, "dst_mpa": 27.5},
+    {"src": "2SN_BRAID_STD", "dst": "SAE100R2AT", "relation": "ALIAS", "weight": 0.90, "src_mpa": 27.5, "dst_mpa": 27.5}
+  ],
+  "downrate_edges": [
+    {"src": "EN856_4SH", "dst": "EN853_1SN", "relation": "WRONG_SUB", "weight": 0.85, "src_mpa": 42.0, "dst_mpa": 16.0},
+    {"src": "EN856_4SP", "dst": "EN853_2SN", "relation": "WRONG_SUB", "weight": 0.82, "src_mpa": 35.0, "dst_mpa": 21.5},
+    {"src": "SAE100R13", "dst": "SAE100R1AT", "relation": "WRONG_SUB", "weight": 0.79, "src_mpa": 34.5, "dst_mpa": 16.0}
+  ],
+  "boundary_queries": [
+    {
+      "query_id": "DQ-BOUNDARY-START",
+      "zone_id": "mine-neimeng-02",
+      "timestamp_utc": "2026-11-01T00:00:00Z",
+      "raw_query": "EN853 2SN-12 21.5MPa",
+      "expected_window_active": true
+    },
+    {
+      "query_id": "DQ-BOUNDARY-END",
+      "zone_id": "mine-neimeng-02",
+      "timestamp_utc": "2026-12-31T23:59:59Z",
+      "raw_query": "EN853 2SN-12 21.5MPa",
+      "expected_window_active": false
+    },
+    {
+      "query_id": "DQ-EXTREME-LOGITS",
+      "zone_id": "mine-shanxi-01",
+      "timestamp_utc": "2026-12-05T12:00:00Z",
+      "raw_query": "Ｍ２２×１．５\u200b\ufeff　４ＳＰ－０８　４１．５ＭＰａ",
+      "logits": [500.0, 498.5, -500.0]
+    }
+  ]
+}

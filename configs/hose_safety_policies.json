@@ -1,0 +1,38 @@
+{
+  "policy_version": "2026.12.01",
+  "mandatory_burst_ratio": 4.0,
+  "min_coal_mine_impulse_cycles": 200000,
+  "reject_downrate_substitutions": true,
+  "mining_zone_windows": [
+    {
+      "window_id": "WIN-SX01-1SN-RECALL",
+      "zone_id": "mine-shanxi-01",
+      "target_series": "EN853_1SN",
+      "action": "BAN_HIGH_PRESSURE_FACE",
+      "reason": "综采工作面禁用单层钢丝编织胶管(EN853 1SN)",
+      "start_utc": "2026-01-01T00:00:00Z",
+      "end_utc": "2027-01-01T00:00:00Z",
+      "max_allowed_mpa": 16.0
+    },
+    {
+      "window_id": "WIN-IM02-BATCH2409-RECALL",
+      "zone_id": "mine-neimeng-02",
+      "target_series": "EN853_2SN",
+      "action": "SUSPEND_BATCH",
+      "reason": "2SN-12 批次扣压套筒壁厚召回停用",
+      "start_utc": "2026-11-01T00:00:00Z",
+      "end_utc": "2026-12-31T23:59:59Z",
+      "max_allowed_mpa": 21.5
+    },
+    {
+      "window_id": "WIN-SX01-TEMP-MAINT",
+      "zone_id": "mine-shanxi-01",
+      "target_series": "SAE100R1AT",
+      "action": "SUSPEND_BATCH",
+      "reason": "井下泵站检修临时停用 R1AT 备件",
+      "start_utc": "2026-12-01T00:00:00Z",
+      "end_utc": "2026-12-15T00:00:00Z",
+      "max_allowed_mpa": 18.0
+    }
+  ]
+}

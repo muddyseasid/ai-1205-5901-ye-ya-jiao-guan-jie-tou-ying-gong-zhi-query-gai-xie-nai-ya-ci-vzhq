@@ -1,0 +1,42 @@
+[
+  {
+    "query_id": "MQ-20261205-001",
+    "zone_id": "mine-shanxi-01",
+    "timestamp_utc": "2026-12-05T08:30:00Z",
+    "raw_query": "采煤机主进液　ＪＩＣ　１－１／１６－１２\u200b　4SH-12　42MPa",
+    "expected_series": "EN856_4SH",
+    "note": "含全角字符与零宽空格的英公制混写高压查询"
+  },
+  {
+    "query_id": "MQ-20261205-002",
+    "zone_id": "mine-shanxi-01",
+    "timestamp_utc": "2026-12-05T09:15:00Z",
+    "raw_query": "液压支架控制阀 BSPP G1/2 SAE100R2AT -08 4000PSI",
+    "expected_series": "EN853_2SN",
+    "note": "PSI压力换算与BSPP英制接头查询"
+  },
+  {
+    "query_id": "MQ-20261205-003",
+    "zone_id": "mine-neimeng-02",
+    "timestamp_utc": "2026-12-05T10:00:00Z",
+    "raw_query": "掘进机 M30×2 4SP DN19 350bar",
+    "expected_series": "EN856_4SP",
+    "note": "公制螺纹与bar单位混写查询"
+  },
+  {
+    "query_id": "MQ-20261205-004",
+    "zone_id": "mine-shanxi-01",
+    "timestamp_utc": "2026-12-05T11:00:00Z",
+    "raw_query": "泵站低压回油 SAE100R1AT ＪＩＣ　３／４－１６ 16MPa",
+    "expected_series": "EN853_1SN",
+    "note": "命中 mine-shanxi-01 停用时间窗的查询"
+  },
+  {
+    "query_id": "MQ-20261205-005",
+    "zone_id": "mine-shanxi-01",
+    "timestamp_utc": "2026-12-05T11:20:00Z",
+    "raw_query": "矿区办公区 A4 打印纸 70g 五百张",
+    "expected_series": "OOD_REJECT",
+    "note": "非液压域 OOD 拒识测试查询"
+  }
+]

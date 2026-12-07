@@ -1,0 +1,121 @@
+{
+  "edition_id": "v2026.12.01-base",
+  "catalog_items": [
+    {
+      "sku": "HS-4SH-12-JIC106",
+      "series": "EN856_4SH",
+      "dash": "12",
+      "dn_mm": 19,
+      "thread_spec": "JIC_1-1/16-12",
+      "metric_equiv": "M30x2",
+      "working_mpa": 42.0,
+      "burst_mpa": 168.0,
+      "impulse_cycles": 500000,
+      "crimp_sleeve": "CS-4SH-12-HD",
+      "equipment_tags": ["采煤机", "液压支架主进液"]
+    },
+    {
+      "sku": "HS-4SH-16-BSPP1",
+      "series": "EN856_4SH",
+      "dash": "16",
+      "dn_mm": 25,
+      "thread_spec": "BSPP_G1",
+      "metric_equiv": "M36x2",
+      "working_mpa": 38.0,
+      "burst_mpa": 152.0,
+      "impulse_cycles": 500000,
+      "crimp_sleeve": "CS-4SH-16-HD",
+      "equipment_tags": ["乳化液泵站", "高压主管"]
+    },
+    {
+      "sku": "HS-4SP-12-M30",
+      "series": "EN856_4SP",
+      "dash": "12",
+      "dn_mm": 19,
+      "thread_spec": "M30x2",
+      "metric_equiv": "M30x2",
+      "working_mpa": 35.0,
+      "burst_mpa": 140.0,
+      "impulse_cycles": 400000,
+      "crimp_sleeve": "CS-4SP-12",
+      "equipment_tags": ["掘进机截割头", "矿用自卸车"]
+    },
+    {
+      "sku": "HS-4SP-08-JIC075",
+      "series": "EN856_4SP",
+      "dash": "08",
+      "dn_mm": 12,
+      "thread_spec": "JIC_3/4-16",
+      "metric_equiv": "M22x1.5",
+      "working_mpa": 41.5,
+      "burst_mpa": 166.0,
+      "impulse_cycles": 400000,
+      "crimp_sleeve": "CS-4SP-08",
+      "equipment_tags": ["支架推移千斤顶", "先导高压"]
+    },
+    {
+      "sku": "HS-2SN-08-BSPP050",
+      "series": "EN853_2SN",
+      "dash": "08",
+      "dn_mm": 12,
+      "thread_spec": "BSPP_G1/2",
+      "metric_equiv": "M22x1.5",
+      "working_mpa": 27.5,
+      "burst_mpa": 110.0,
+      "impulse_cycles": 200000,
+      "crimp_sleeve": "CS-2SN-08",
+      "equipment_tags": ["液压支架控制阀", "中压回路"]
+    },
+    {
+      "sku": "HS-2SN-12-JIC106",
+      "series": "EN853_2SN",
+      "dash": "12",
+      "dn_mm": 19,
+      "thread_spec": "JIC_1-1/16-12",
+      "metric_equiv": "M30x2",
+      "working_mpa": 21.5,
+      "burst_mpa": 86.0,
+      "impulse_cycles": 200000,
+      "crimp_sleeve": "CS-2SN-12",
+      "equipment_tags": ["刮板输送机张紧", "中压回液"]
+    },
+    {
+      "sku": "HS-1SN-08-JIC075",
+      "series": "EN853_1SN",
+      "dash": "08",
+      "dn_mm": 12,
+      "thread_spec": "JIC_3/4-16",
+      "metric_equiv": "M22x1.5",
+      "working_mpa": 16.0,
+      "burst_mpa": 64.0,
+      "impulse_cycles": 150000,
+      "crimp_sleeve": "CS-1SN-08",
+      "equipment_tags": ["低压回油", "地面润滑"]
+    },
+    {
+      "sku": "HS-1SN-12-BSPP075",
+      "series": "EN853_1SN",
+      "dash": "12",
+      "dn_mm": 19,
+      "thread_spec": "BSPP_G3/4",
+      "metric_equiv": "M30x2",
+      "working_mpa": 10.5,
+      "burst_mpa": 42.0,
+      "impulse_cycles": 150000,
+      "crimp_sleeve": "CS-1SN-12",
+      "equipment_tags": ["低压吸油", "冷却旁路"]
+    }
+  ],
+  "synonym_edges": [
+    {"src": "SAE100R13", "dst": "EN856_4SH", "relation": "EQUIV_STANDARD", "weight": 0.96, "src_mpa": 34.5, "dst_mpa": 42.0},
+    {"src": "SAE100R12", "dst": "EN856_4SP", "relation": "EQUIV_STANDARD", "weight": 0.95, "src_mpa": 28.0, "dst_mpa": 35.0},
+    {"src": "SAE100R2AT", "dst": "EN853_2SN", "relation": "EQUIV_STANDARD", "weight": 0.94, "src_mpa": 27.5, "dst_mpa": 27.5},
+    {"src": "SAE100R1AT", "dst": "EN853_1SN", "relation": "EQUIV_STANDARD", "weight": 0.92, "src_mpa": 16.0, "dst_mpa": 16.0},
+    {"src": "EN853_2SN", "dst": "EN856_4SP", "relation": "UPRATE_COMPATIBLE", "weight": 0.89, "src_mpa": 27.5, "dst_mpa": 35.0},
+    {"src": "EN856_4SP", "dst": "EN856_4SH", "relation": "UPRATE_COMPATIBLE", "weight": 0.91, "src_mpa": 35.0, "dst_mpa": 42.0},
+    {"src": "JIC_3/4-16", "dst": "M22x1.5", "relation": "METRIC_ADAPTER", "weight": 0.88, "src_mpa": 41.5, "dst_mpa": 41.5},
+    {"src": "JIC_1-1/16-12", "dst": "M30x2", "relation": "METRIC_ADAPTER", "weight": 0.90, "src_mpa": 42.0, "dst_mpa": 42.0},
+    {"src": "BSPP_G1/2", "dst": "M22x1.5", "relation": "METRIC_ADAPTER", "weight": 0.87, "src_mpa": 27.5, "dst_mpa": 27.5},
+    {"src": "BSPP_G3/4", "dst": "M30x2", "relation": "METRIC_ADAPTER", "weight": 0.88, "src_mpa": 35.0, "dst_mpa": 35.0}
+  ]
+}

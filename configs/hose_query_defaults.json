@@ -1,0 +1,80 @@
+{
+  "default_edition_id": "v2026.12.01-base",
+  "beam_search": {
+    "beam_width": 6,
+    "max_depth": 3,
+    "allow_downrate": false
+  },
+  "scoring": {
+    "temperature": 1.0,
+    "ood_energy_threshold": -1.8,
+    "min_hydraulic_logit_margin": 0.45,
+    "probability_sum_tolerance": "1e-9"
+  },
+  "pressure_standards": {
+    "EN853_1SN": {
+      "sae_alias": "SAE100R1AT",
+      "working_mpa_by_dash": {
+        "04": 22.5,
+        "06": 18.0,
+        "08": 16.0,
+        "10": 13.0,
+        "12": 10.5,
+        "16": 8.8,
+        "20": 6.3
+      },
+      "burst_ratio": 4.0,
+      "min_impulse_cycles": 150000
+    },
+    "EN853_2SN": {
+      "sae_alias": "SAE100R2AT",
+      "working_mpa_by_dash": {
+        "04": 40.0,
+        "06": 33.0,
+        "08": 27.5,
+        "10": 25.0,
+        "12": 21.5,
+        "16": 16.5,
+        "20": 12.5
+      },
+      "burst_ratio": 4.0,
+      "min_impulse_cycles": 200000
+    },
+    "EN856_4SP": {
+      "sae_alias": "SAE100R12",
+      "working_mpa_by_dash": {
+        "06": 45.0,
+        "08": 41.5,
+        "10": 35.0,
+        "12": 35.0,
+        "16": 28.0,
+        "20": 21.0
+      },
+      "burst_ratio": 4.0,
+      "min_impulse_cycles": 400000
+    },
+    "EN856_4SH": {
+      "sae_alias": "SAE100R13",
+      "working_mpa_by_dash": {
+        "12": 42.0,
+        "16": 38.0,
+        "20": 32.5
+      },
+      "burst_ratio": 4.0,
+      "min_impulse_cycles": 500000
+    }
+  },
+  "thread_mappings": {
+    "JIC_7/16-20": {"dash": "04", "dn_mm": 6, "metric_equiv": "M14x1.5"},
+    "JIC_9/16-18": {"dash": "06", "dn_mm": 10, "metric_equiv": "M18x1.5"},
+    "JIC_3/4-16": {"dash": "08", "dn_mm": 12, "metric_equiv": "M22x1.5"},
+    "JIC_7/8-14": {"dash": "10", "dn_mm": 16, "metric_equiv": "M26x1.5"},
+    "JIC_1-1/16-12": {"dash": "12", "dn_mm": 19, "metric_equiv": "M30x2"},
+    "JIC_1-5/16-12": {"dash": "16", "dn_mm": 25, "metric_equiv": "M36x2"},
+    "BSPP_G1/4": {"dash": "04", "dn_mm": 6, "metric_equiv": "M14x1.5"},
+    "BSPP_G3/8": {"dash": "06", "dn_mm": 10, "metric_equiv": "M18x1.5"},
+    "BSPP_G1/2": {"dash": "08", "dn_mm": 12, "metric_equiv": "M22x1.5"},
+    "BSPP_G3/4": {"dash": "12", "dn_mm": 19, "metric_equiv": "M30x2"},
+    "BSPP_G1": {"dash": "16", "dn_mm": 25, "metric_equiv": "M36x2"}
+  }
+}
